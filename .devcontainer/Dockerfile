@@ -5,7 +5,7 @@
 # メジャーは .github/scripts/devcontainer-version-bump.py の MAJOR_PINS["node"] で指定し、上げると次回の自動更新で移行する。
 # -slim を採用（フル版の buildpack-deps 由来パッケージによる脆弱性を削減。必要なものは Layer 1 で明示導入）。
 # 更新時: docker pull node:<ver>-trixie-slim && docker inspect --format='{{index .RepoDigests 0}}' node:<ver>-trixie-slim
-FROM node:26.13.0-trixie-slim@sha256:5adad64f9a1fca2d51972caa65983634c8a774eb300d72b20f7f2a0f60368072
+FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5
 
 ARG TZ
 ENV TZ="$TZ"
@@ -79,7 +79,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # --- 1. Terraform CLI (HashiCorp PGP 署名検証 + SHA256) ---
 # HashiCorp PGP fingerprint: https://www.hashicorp.com/trust/security
-ARG TERRAFORM_VERSION=1.17.1
+ARG TERRAFORM_VERSION=1.17.2
 ARG HASHICORP_PGP_FINGERPRINT=C874011F0AB405110D02105534365D9472D7468F
 RUN set -eux; \
   ARCH=$(dpkg --print-architecture); \
@@ -142,9 +142,9 @@ RUN set -eux; \
   session-manager-plugin
 
 # --- 3. tflint (SHA256 ピン留め、公式 checksums.txt と照合済みの値) ---
-ARG TFLINT_VERSION=0.65.0
-ARG TFLINT_SHA256_AMD64=d4c545ed2e29d6338604b586f34f544f380f70f243aa72f7b484713835eaec61
-ARG TFLINT_SHA256_ARM64=843017c47a98be1de4d88fa038daa293770fe25cd01656c4f08b2e30d1d3b3a0
+ARG TFLINT_VERSION=0.66.0
+ARG TFLINT_SHA256_AMD64=22be11cadc25cd02401e94c0ccc91aa63467debb8485c2a755d98f4c0a9d1e2e
+ARG TFLINT_SHA256_ARM64=1105a0a5ddee7cdac7957a3475571a946b839192ea1bc0c722c6c4686001067e
 RUN set -eux; \
   ARCH=$(dpkg --print-architecture); \
   case "${ARCH}" in amd64) SHA=${TFLINT_SHA256_AMD64} ;; arm64) SHA=${TFLINT_SHA256_ARM64} ;; *) exit 1 ;; esac; \
@@ -157,9 +157,9 @@ RUN set -eux; \
   tflint --version
 
 # --- 4. terraform-docs (SHA256 ピン留め、公式 .sha256sum と照合済みの値) ---
-ARG TERRAFORM_DOCS_VERSION=0.24.0
-ARG TERRAFORM_DOCS_SHA256_AMD64=9005daf969de0b50134493a2c00078b49f5f5b39d021cda7c89bf4d4f3d776d3
-ARG TERRAFORM_DOCS_SHA256_ARM64=d12bd7b73c1fc9c64efc79f8157dd713dabd559f1ecf3cfc0f42e32279a155fd
+ARG TERRAFORM_DOCS_VERSION=0.25.1
+ARG TERRAFORM_DOCS_SHA256_AMD64=246f1a3211c9dbbed4c4af82b856dbd40acda78816ac8cdb5203c2869b659c76
+ARG TERRAFORM_DOCS_SHA256_ARM64=a5b4b1ae887138fe1c617fe4e1aea272511d9a7ffc2cf98b0a2aacd87b348b56
 RUN set -eux; \
   ARCH=$(dpkg --print-architecture); \
   case "${ARCH}" in amd64) SHA=${TERRAFORM_DOCS_SHA256_AMD64} ;; arm64) SHA=${TERRAFORM_DOCS_SHA256_ARM64} ;; *) exit 1 ;; esac; \
@@ -176,9 +176,9 @@ RUN set -eux; \
 # 未固定で最新を取り込まずバージョンと SHA256 を明示する。更新時はリリースノートとアドバイザリを確認すること。
 # APT リポジトリは distro コードネーム別の反映が遅れ版指定で取得できないことがあるため GitHub Release を使う。
 # 0.76.1 は公開 7 日未満だが、eMudhra 中間 CA 鍵漏えいへのセキュリティ修正のためクールダウンの例外とする。
-ARG TRIVY_VERSION=0.76.1
-ARG TRIVY_SHA256_AMD64=c7cbe3137fb8a48a17574bede3dd6beb16742d1e9772929940fc90082c39d9c0
-ARG TRIVY_SHA256_ARM64=e174dff2a6dba5e3ae41f8d0537a6324405bd08132497340304c6b20e0f16a1f
+ARG TRIVY_VERSION=0.76.2
+ARG TRIVY_SHA256_AMD64=bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf
+ARG TRIVY_SHA256_ARM64=ab9d51f86e6a5fb936f605faff6b593ac51bc378fff4d3e8b9d58358b9c367c3
 RUN set -eux; \
   ARCH=$(dpkg --print-architecture); \
   case "${ARCH}" in amd64) TV_ARCH=64bit; SHA=${TRIVY_SHA256_AMD64} ;; arm64) TV_ARCH=ARM64; SHA=${TRIVY_SHA256_ARM64} ;; *) exit 1 ;; esac; \
@@ -225,9 +225,9 @@ RUN set -eux; \
 # --- GitHub CLI (SHA256 ピン留め、公式 checksums と照合済みの値) ---
 # Debian の gh は 2.46 系のまま CVE-2026-48501（トークン漏えい、2.93.0 で修正）が残るため、
 # APT ではなく cli/cli の公式バイナリを使う。
-ARG GH_VERSION=2.103.3
-ARG GH_SHA256_AMD64=4c806978ffce1cec70853302a56d70ac6da4f19bae7adca4e1a8ab00633dd91d
-ARG GH_SHA256_ARM64=ee32df2323c8847f5fac6cb6b4b69ca75828e9329a8f22f677021f7b3306ce63
+ARG GH_VERSION=2.105.0
+ARG GH_SHA256_AMD64=79e7ab5db738c48777b696e374f8b428f0647debfb424f44d2f426370407fe2f
+ARG GH_SHA256_ARM64=b1278c75107423d818f1937fd92cafc9e5e9b606631568f68d7fb816f5885a02
 RUN set -eux; \
   ARCH=$(dpkg --print-architecture); \
   case "${ARCH}" in amd64) SHA=${GH_SHA256_AMD64} ;; arm64) SHA=${GH_SHA256_ARM64} ;; *) exit 1 ;; esac; \
@@ -314,7 +314,7 @@ RUN if [ "$ENABLE_JAVA" = "true" ]; then \
 ENV JAVA_HOME=/usr/lib/jvm/temurin-21-jdk
 
 # Install Maven (SHA512 公式 .sha512)
-ARG MAVEN_VERSION=3.10.0
+ARG MAVEN_VERSION=3.10.1
 RUN if [ "$ENABLE_JAVA" = "true" ]; then \
   set -eux; \
   cd /tmp; \
@@ -327,7 +327,7 @@ RUN if [ "$ENABLE_JAVA" = "true" ]; then \
   fi
 
 # Install Gradle (SHA256 公式 .sha256)
-ARG GRADLE_VERSION=9.8.2
+ARG GRADLE_VERSION=9.9.1
 RUN if [ "$ENABLE_JAVA" = "true" ]; then \
   set -eux; \
   cd /tmp; \
@@ -373,9 +373,9 @@ RUN mkdir -p /workspace /home/node/.claude && \
 WORKDIR /workspace
 
 # --- git-delta (SHA256 ピン留め。公式 checksums 未提供のため初回取得時の値で固定) ---
-ARG GIT_DELTA_VERSION=0.20.1
-ARG GIT_DELTA_SHA256_AMD64=0683067a4cbbcc19b9fd2841253131d1b37ccfa724725098d811d4d0d9fcc25b
-ARG GIT_DELTA_SHA256_ARM64=6e08b734d611037eb9eb5db883cab7ac0a089216a9efdc1d2caac44319029c28
+ARG GIT_DELTA_VERSION=0.21.1
+ARG GIT_DELTA_SHA256_AMD64=99b9d704800da7269cb1a1ab7a4c950f1b53832f691ed49282d75101ef39811e
+ARG GIT_DELTA_SHA256_ARM64=47de8a6999f829ea81b4206f26adee9390c56adb6a6489a3e7c28bac265fe456
 RUN set -eux; \
   ARCH=$(dpkg --print-architecture); \
   case "${ARCH}" in amd64) SHA=${GIT_DELTA_SHA256_AMD64} ;; arm64) SHA=${GIT_DELTA_SHA256_ARM64} ;; *) exit 1 ;; esac; \
@@ -391,8 +391,8 @@ RUN set -eux; \
 # ※ pip/uv 自体のインストールにはクールダウンを適用しない（ブートストラップ）ため、バージョンを明示固定する
 # Trixie の python3-pip は dpkg 管理 (RECORD ファイル無し) で、--break-system-packages だけでは
 # 上書きインストールが拒否される。--ignore-installed を併用して既存メタデータを無視させる。
-ARG PIP_VERSION=26.2.2
-ARG UV_VERSION=0.13.6
+ARG PIP_VERSION=26.3
+ARG UV_VERSION=0.13.9
 RUN pip3 install --break-system-packages --ignore-installed "pip==${PIP_VERSION}" && \
   pip3 install --break-system-packages "uv==${UV_VERSION}" && \
   pip3 install --break-system-packages --uploaded-prior-to=P7D langfuse pip-audit playwright
@@ -443,8 +443,8 @@ RUN cd /tmp && CLAUDE_CODE_VERSION=${CLAUDE_CODE_VERSION} /usr/local/bin/install
 
 # --- MCP server npm packages (個別インストールで1つの失敗が他に影響しない) ---
 # バージョンは mcp-servers.json と必ず揃える。更新時は両方一緒に変更すること。
-ARG CONTEXT7_MCP_VERSION=4.4.4
-ARG PLAYWRIGHT_MCP_VERSION=0.0.83
+ARG CONTEXT7_MCP_VERSION=4.7.3
+ARG PLAYWRIGHT_MCP_VERSION=0.0.86
 RUN npm install -g --ignore-scripts @upstash/context7-mcp@${CONTEXT7_MCP_VERSION} || echo "WARN: context7-mcp install failed"
 RUN npm install -g --ignore-scripts @playwright/mcp@${PLAYWRIGHT_MCP_VERSION} || echo "WARN: playwright-mcp install failed"
 
@@ -462,7 +462,7 @@ RUN node "$(npm root -g)/@playwright/mcp/node_modules/playwright/cli.js" install
 # Install language servers for Serena
 # typescript は 6.x に留める: TypeScript 7 (ネイティブ版) は tsserver.js を同梱しておらず、
 # typescript-language-server が起動できないため。
-ARG TYPESCRIPT_LANGUAGE_SERVER_VERSION=6.0.2
+ARG TYPESCRIPT_LANGUAGE_SERVER_VERSION=6.1.0
 ARG TYPESCRIPT_VERSION=6.0.3
 ARG PYRIGHT_VERSION=1.1.414
 RUN npm install -g --ignore-scripts \
