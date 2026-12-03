@@ -225,9 +225,9 @@ RUN set -eux; \
 # --- GitHub CLI (SHA256 ピン留め、公式 checksums と照合済みの値) ---
 # Debian の gh は 2.46 系のまま CVE-2026-48501（トークン漏えい、2.93.0 で修正）が残るため、
 # APT ではなく cli/cli の公式バイナリを使う。
-ARG GH_VERSION=2.105.0
-ARG GH_SHA256_AMD64=79e7ab5db738c48777b696e374f8b428f0647debfb424f44d2f426370407fe2f
-ARG GH_SHA256_ARM64=b1278c75107423d818f1937fd92cafc9e5e9b606631568f68d7fb816f5885a02
+ARG GH_VERSION=2.106.0
+ARG GH_SHA256_AMD64=a476449fa9625413c54a3734eded62e9e480e49f421ff08e7f3b3879c059a033
+ARG GH_SHA256_ARM64=5e8a0c51e1a8345f36bd0b8bb88604b6a5388df16f3ab3e3b9b6d794fa223a67
 RUN set -eux; \
   ARCH=$(dpkg --print-architecture); \
   case "${ARCH}" in amd64) SHA=${GH_SHA256_AMD64} ;; arm64) SHA=${GH_SHA256_ARM64} ;; *) exit 1 ;; esac; \
@@ -314,7 +314,7 @@ RUN if [ "$ENABLE_JAVA" = "true" ]; then \
 ENV JAVA_HOME=/usr/lib/jvm/temurin-21-jdk
 
 # Install Maven (SHA512 公式 .sha512)
-ARG MAVEN_VERSION=3.10.1
+ARG MAVEN_VERSION=3.10.2
 RUN if [ "$ENABLE_JAVA" = "true" ]; then \
   set -eux; \
   cd /tmp; \
@@ -327,7 +327,7 @@ RUN if [ "$ENABLE_JAVA" = "true" ]; then \
   fi
 
 # Install Gradle (SHA256 公式 .sha256)
-ARG GRADLE_VERSION=9.9.1
+ARG GRADLE_VERSION=9.9.2
 RUN if [ "$ENABLE_JAVA" = "true" ]; then \
   set -eux; \
   cd /tmp; \
@@ -373,9 +373,9 @@ RUN mkdir -p /workspace /home/node/.claude && \
 WORKDIR /workspace
 
 # --- git-delta (SHA256 ピン留め。公式 checksums 未提供のため初回取得時の値で固定) ---
-ARG GIT_DELTA_VERSION=0.21.1
-ARG GIT_DELTA_SHA256_AMD64=99b9d704800da7269cb1a1ab7a4c950f1b53832f691ed49282d75101ef39811e
-ARG GIT_DELTA_SHA256_ARM64=47de8a6999f829ea81b4206f26adee9390c56adb6a6489a3e7c28bac265fe456
+ARG GIT_DELTA_VERSION=0.22.0
+ARG GIT_DELTA_SHA256_AMD64=109eac8927a80a7801e025901dcee8d56aa50a8de1805a111d98b5d6dbe5d647
+ARG GIT_DELTA_SHA256_ARM64=968964e9eb8a2e0b83b3aa27e29ce2ce61ace9ab51d4c37726f73d5559153fa2
 RUN set -eux; \
   ARCH=$(dpkg --print-architecture); \
   case "${ARCH}" in amd64) SHA=${GIT_DELTA_SHA256_AMD64} ;; arm64) SHA=${GIT_DELTA_SHA256_ARM64} ;; *) exit 1 ;; esac; \
@@ -392,7 +392,7 @@ RUN set -eux; \
 # Trixie の python3-pip は dpkg 管理 (RECORD ファイル無し) で、--break-system-packages だけでは
 # 上書きインストールが拒否される。--ignore-installed を併用して既存メタデータを無視させる。
 ARG PIP_VERSION=26.3
-ARG UV_VERSION=0.13.9
+ARG UV_VERSION=0.13.10
 RUN pip3 install --break-system-packages --ignore-installed "pip==${PIP_VERSION}" && \
   pip3 install --break-system-packages "uv==${UV_VERSION}" && \
   pip3 install --break-system-packages --uploaded-prior-to=P7D langfuse pip-audit playwright
@@ -443,7 +443,7 @@ RUN cd /tmp && CLAUDE_CODE_VERSION=${CLAUDE_CODE_VERSION} /usr/local/bin/install
 
 # --- MCP server npm packages (個別インストールで1つの失敗が他に影響しない) ---
 # バージョンは mcp-servers.json と必ず揃える。更新時は両方一緒に変更すること。
-ARG CONTEXT7_MCP_VERSION=4.7.3
+ARG CONTEXT7_MCP_VERSION=4.9.0
 ARG PLAYWRIGHT_MCP_VERSION=0.0.86
 RUN npm install -g --ignore-scripts @upstash/context7-mcp@${CONTEXT7_MCP_VERSION} || echo "WARN: context7-mcp install failed"
 RUN npm install -g --ignore-scripts @playwright/mcp@${PLAYWRIGHT_MCP_VERSION} || echo "WARN: playwright-mcp install failed"
