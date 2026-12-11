@@ -5,7 +5,7 @@
 # メジャーは .github/scripts/devcontainer-version-bump.py の MAJOR_PINS["node"] で指定し、上げると次回の自動更新で移行する。
 # -slim を採用（フル版の buildpack-deps 由来パッケージによる脆弱性を削減。必要なものは Layer 1 で明示導入）。
 # 更新時: docker pull node:<ver>-trixie-slim && docker inspect --format='{{index .RepoDigests 0}}' node:<ver>-trixie-slim
-FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5
+FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389
 
 ARG TZ
 ENV TZ="$TZ"
@@ -176,9 +176,9 @@ RUN set -eux; \
 # 未固定で最新を取り込まずバージョンと SHA256 を明示する。更新時はリリースノートとアドバイザリを確認すること。
 # APT リポジトリは distro コードネーム別の反映が遅れ版指定で取得できないことがあるため GitHub Release を使う。
 # 0.76.1 は公開 7 日未満だが、eMudhra 中間 CA 鍵漏えいへのセキュリティ修正のためクールダウンの例外とする。
-ARG TRIVY_VERSION=0.76.2
-ARG TRIVY_SHA256_AMD64=bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf
-ARG TRIVY_SHA256_ARM64=ab9d51f86e6a5fb936f605faff6b593ac51bc378fff4d3e8b9d58358b9c367c3
+ARG TRIVY_VERSION=0.77.0
+ARG TRIVY_SHA256_AMD64=c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
+ARG TRIVY_SHA256_ARM64=fd74c0251b136a68532f1cdbe38c3a52c2da1b4f11b0b81f643babfbc36ca595
 RUN set -eux; \
   ARCH=$(dpkg --print-architecture); \
   case "${ARCH}" in amd64) TV_ARCH=64bit; SHA=${TRIVY_SHA256_AMD64} ;; arm64) TV_ARCH=ARM64; SHA=${TRIVY_SHA256_ARM64} ;; *) exit 1 ;; esac; \
@@ -327,7 +327,7 @@ RUN if [ "$ENABLE_JAVA" = "true" ]; then \
   fi
 
 # Install Gradle (SHA256 公式 .sha256)
-ARG GRADLE_VERSION=9.9.2
+ARG GRADLE_VERSION=9.9.3
 RUN if [ "$ENABLE_JAVA" = "true" ]; then \
   set -eux; \
   cd /tmp; \
@@ -373,9 +373,9 @@ RUN mkdir -p /workspace /home/node/.claude && \
 WORKDIR /workspace
 
 # --- git-delta (SHA256 ピン留め。公式 checksums 未提供のため初回取得時の値で固定) ---
-ARG GIT_DELTA_VERSION=0.22.0
-ARG GIT_DELTA_SHA256_AMD64=109eac8927a80a7801e025901dcee8d56aa50a8de1805a111d98b5d6dbe5d647
-ARG GIT_DELTA_SHA256_ARM64=968964e9eb8a2e0b83b3aa27e29ce2ce61ace9ab51d4c37726f73d5559153fa2
+ARG GIT_DELTA_VERSION=0.23.0
+ARG GIT_DELTA_SHA256_AMD64=ad34d2e79d11c4f4e89e2546d206b47c8eaac99c23ce0904ad528c84ae2b40cc
+ARG GIT_DELTA_SHA256_ARM64=6db982b99bbd726260944dc7b1905213eb3ceb8909e6d05447d5f4220297b82b
 RUN set -eux; \
   ARCH=$(dpkg --print-architecture); \
   case "${ARCH}" in amd64) SHA=${GIT_DELTA_SHA256_AMD64} ;; arm64) SHA=${GIT_DELTA_SHA256_ARM64} ;; *) exit 1 ;; esac; \
@@ -392,7 +392,7 @@ RUN set -eux; \
 # Trixie の python3-pip は dpkg 管理 (RECORD ファイル無し) で、--break-system-packages だけでは
 # 上書きインストールが拒否される。--ignore-installed を併用して既存メタデータを無視させる。
 ARG PIP_VERSION=26.3
-ARG UV_VERSION=0.13.10
+ARG UV_VERSION=0.13.12
 RUN pip3 install --break-system-packages --ignore-installed "pip==${PIP_VERSION}" && \
   pip3 install --break-system-packages "uv==${UV_VERSION}" && \
   pip3 install --break-system-packages --uploaded-prior-to=P7D langfuse pip-audit playwright
@@ -443,7 +443,7 @@ RUN cd /tmp && CLAUDE_CODE_VERSION=${CLAUDE_CODE_VERSION} /usr/local/bin/install
 
 # --- MCP server npm packages (個別インストールで1つの失敗が他に影響しない) ---
 # バージョンは mcp-servers.json と必ず揃える。更新時は両方一緒に変更すること。
-ARG CONTEXT7_MCP_VERSION=4.9.0
+ARG CONTEXT7_MCP_VERSION=4.9.2
 ARG PLAYWRIGHT_MCP_VERSION=0.0.86
 RUN npm install -g --ignore-scripts @upstash/context7-mcp@${CONTEXT7_MCP_VERSION} || echo "WARN: context7-mcp install failed"
 RUN npm install -g --ignore-scripts @playwright/mcp@${PLAYWRIGHT_MCP_VERSION} || echo "WARN: playwright-mcp install failed"
