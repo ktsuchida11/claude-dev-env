@@ -2,13 +2,13 @@
   "context7": {
     "type": "stdio",
     "command": "npx",
-    "args": ["-y", "@upstash/context7-mcp@4.9.2"],
+    "args": ["-y", "@upstash/context7-mcp@4.9.9"],
     "env": {}
   },
   "playwright": {
     "type": "stdio",
     "command": "npx",
-    "args": ["-y", "@playwright/mcp@0.0.86"],
+    "args": ["-y", "@playwright/mcp@0.0.87"],
     "env": {}
   },
   "serena": {
