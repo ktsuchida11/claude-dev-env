@@ -5,7 +5,7 @@
 # メジャーは .github/scripts/devcontainer-version-bump.py の MAJOR_PINS["node"] で指定し、上げると次回の自動更新で移行する。
 # -slim を採用（フル版の buildpack-deps 由来パッケージによる脆弱性を削減。必要なものは Layer 1 で明示導入）。
 # 更新時: docker pull node:<ver>-trixie-slim && docker inspect --format='{{index .RepoDigests 0}}' node:<ver>-trixie-slim
-FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389
+FROM node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818
 
 ARG TZ
 ENV TZ="$TZ"
@@ -79,7 +79,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # --- 1. Terraform CLI (HashiCorp PGP 署名検証 + SHA256) ---
 # HashiCorp PGP fingerprint: https://www.hashicorp.com/trust/security
-ARG TERRAFORM_VERSION=1.17.2
+ARG TERRAFORM_VERSION=1.17.3
 ARG HASHICORP_PGP_FINGERPRINT=C874011F0AB405110D02105534365D9472D7468F
 RUN set -eux; \
   ARCH=$(dpkg --print-architecture); \
@@ -225,9 +225,9 @@ RUN set -eux; \
 # --- GitHub CLI (SHA256 ピン留め、公式 checksums と照合済みの値) ---
 # Debian の gh は 2.46 系のまま CVE-2026-48501（トークン漏えい、2.93.0 で修正）が残るため、
 # APT ではなく cli/cli の公式バイナリを使う。
-ARG GH_VERSION=2.106.0
-ARG GH_SHA256_AMD64=a476449fa9625413c54a3734eded62e9e480e49f421ff08e7f3b3879c059a033
-ARG GH_SHA256_ARM64=5e8a0c51e1a8345f36bd0b8bb88604b6a5388df16f3ab3e3b9b6d794fa223a67
+ARG GH_VERSION=2.107.0
+ARG GH_SHA256_AMD64=3ff57ee1d323cf8ccb836f8fa4e59b9490aec0ebf596478e90f2ddd796bbb270
+ARG GH_SHA256_ARM64=2aa49071b5cc4665ae6f3af7d513f874fa9a648daf0aa4107f0630444ffbca1f
 RUN set -eux; \
   ARCH=$(dpkg --print-architecture); \
   case "${ARCH}" in amd64) SHA=${GH_SHA256_AMD64} ;; arm64) SHA=${GH_SHA256_ARM64} ;; *) exit 1 ;; esac; \
@@ -314,7 +314,7 @@ RUN if [ "$ENABLE_JAVA" = "true" ]; then \
 ENV JAVA_HOME=/usr/lib/jvm/temurin-21-jdk
 
 # Install Maven (SHA512 公式 .sha512)
-ARG MAVEN_VERSION=3.10.2
+ARG MAVEN_VERSION=3.10.3
 RUN if [ "$ENABLE_JAVA" = "true" ]; then \
   set -eux; \
   cd /tmp; \
@@ -327,7 +327,7 @@ RUN if [ "$ENABLE_JAVA" = "true" ]; then \
   fi
 
 # Install Gradle (SHA256 公式 .sha256)
-ARG GRADLE_VERSION=9.9.3
+ARG GRADLE_VERSION=9.9.4
 RUN if [ "$ENABLE_JAVA" = "true" ]; then \
   set -eux; \
   cd /tmp; \
@@ -391,8 +391,8 @@ RUN set -eux; \
 # ※ pip/uv 自体のインストールにはクールダウンを適用しない（ブートストラップ）ため、バージョンを明示固定する
 # Trixie の python3-pip は dpkg 管理 (RECORD ファイル無し) で、--break-system-packages だけでは
 # 上書きインストールが拒否される。--ignore-installed を併用して既存メタデータを無視させる。
-ARG PIP_VERSION=26.3
-ARG UV_VERSION=0.13.12
+ARG PIP_VERSION=26.3.1
+ARG UV_VERSION=0.13.14
 RUN pip3 install --break-system-packages --ignore-installed "pip==${PIP_VERSION}" && \
   pip3 install --break-system-packages "uv==${UV_VERSION}" && \
   pip3 install --break-system-packages --uploaded-prior-to=P7D langfuse pip-audit playwright
@@ -443,8 +443,8 @@ RUN cd /tmp && CLAUDE_CODE_VERSION=${CLAUDE_CODE_VERSION} /usr/local/bin/install
 
 # --- MCP server npm packages (個別インストールで1つの失敗が他に影響しない) ---
 # バージョンは mcp-servers.json と必ず揃える。更新時は両方一緒に変更すること。
-ARG CONTEXT7_MCP_VERSION=4.9.2
-ARG PLAYWRIGHT_MCP_VERSION=0.0.86
+ARG CONTEXT7_MCP_VERSION=4.9.9
+ARG PLAYWRIGHT_MCP_VERSION=0.0.87
 RUN npm install -g --ignore-scripts @upstash/context7-mcp@${CONTEXT7_MCP_VERSION} || echo "WARN: context7-mcp install failed"
 RUN npm install -g --ignore-scripts @playwright/mcp@${PLAYWRIGHT_MCP_VERSION} || echo "WARN: playwright-mcp install failed"
 
@@ -479,8 +479,8 @@ COPY decrypt-env.sh /usr/local/bin/decrypt-env.sh
 USER root
 
 # Install Java language server (jdtls) for Serena
-ARG JDTLS_VERSION=1.63.0
-ARG JDTLS_TIMESTAMP=202610191322
+ARG JDTLS_VERSION=1.64.0
+ARG JDTLS_TIMESTAMP=202612071418
 RUN if [ "$ENABLE_JAVA" = "true" ]; then \
   cd /tmp \
   && TGZ="jdt-language-server-${JDTLS_VERSION}-${JDTLS_TIMESTAMP}.tar.gz" \
