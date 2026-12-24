@@ -5,7 +5,7 @@
 # メジャーは .github/scripts/devcontainer-version-bump.py の MAJOR_PINS["node"] で指定し、上げると次回の自動更新で移行する。
 # -slim を採用（フル版の buildpack-deps 由来パッケージによる脆弱性を削減。必要なものは Layer 1 で明示導入）。
 # 更新時: docker pull node:<ver>-trixie-slim && docker inspect --format='{{index .RepoDigests 0}}' node:<ver>-trixie-slim
-FROM node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818
+FROM node:26.15.1-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e
 
 ARG TZ
 ENV TZ="$TZ"
@@ -119,9 +119,9 @@ RUN set -eux; \
 # session-manager-plugin.pub としてリポジトリに同梱し、fingerprint と鍵が 1 本のみであることを照合してから使う。
 # PGP fingerprint / 公開鍵ファイルは鍵ローテーション時のみ更新が必要。
 # Refs: https://docs.aws.amazon.com/systems-manager/latest/userguide/install-plugin-linux-verify-signature.html
-ARG SSM_PLUGIN_VERSION=1.2.896.0
-ARG SSM_PLUGIN_SHA256_AMD64=53f51fcc67314a4bf85888a38a3967cd41f8d0f28a60a9469a63acf935ba713e
-ARG SSM_PLUGIN_SHA256_ARM64=914eeca87b18b55356c58be197080f73742b3ca60d3823f0a45670dc9056aa9c
+ARG SSM_PLUGIN_VERSION=1.2.936.0
+ARG SSM_PLUGIN_SHA256_AMD64=f042771a760edf8397c05bcd163179b60016ef2c374cab8df3d9da91e5da6200
+ARG SSM_PLUGIN_SHA256_ARM64=487b4480f4f15855f2fe92c83688e727adabd8eba13b89b7e919318cb3c6ca35
 ARG SSM_PLUGIN_PGP_FINGERPRINT=7959637124CE093AD501D47A2C4D4AFF6F6757EE
 COPY session-manager-plugin.pub /tmp/session-manager-plugin.pub
 RUN set -eux; \
@@ -225,9 +225,9 @@ RUN set -eux; \
 # --- GitHub CLI (SHA256 ピン留め、公式 checksums と照合済みの値) ---
 # Debian の gh は 2.46 系のまま CVE-2026-48501（トークン漏えい、2.93.0 で修正）が残るため、
 # APT ではなく cli/cli の公式バイナリを使う。
-ARG GH_VERSION=2.107.0
-ARG GH_SHA256_AMD64=3ff57ee1d323cf8ccb836f8fa4e59b9490aec0ebf596478e90f2ddd796bbb270
-ARG GH_SHA256_ARM64=2aa49071b5cc4665ae6f3af7d513f874fa9a648daf0aa4107f0630444ffbca1f
+ARG GH_VERSION=2.108.0
+ARG GH_SHA256_AMD64=09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e
+ARG GH_SHA256_ARM64=46bb1b078dc84ce817b6a14dc1eeb3e1d7c7e6c16f61a84b73ed8a2f4466df02
 RUN set -eux; \
   ARCH=$(dpkg --print-architecture); \
   case "${ARCH}" in amd64) SHA=${GH_SHA256_AMD64} ;; arm64) SHA=${GH_SHA256_ARM64} ;; *) exit 1 ;; esac; \
@@ -373,9 +373,9 @@ RUN mkdir -p /workspace /home/node/.claude && \
 WORKDIR /workspace
 
 # --- git-delta (SHA256 ピン留め。公式 checksums 未提供のため初回取得時の値で固定) ---
-ARG GIT_DELTA_VERSION=0.23.0
-ARG GIT_DELTA_SHA256_AMD64=ad34d2e79d11c4f4e89e2546d206b47c8eaac99c23ce0904ad528c84ae2b40cc
-ARG GIT_DELTA_SHA256_ARM64=6db982b99bbd726260944dc7b1905213eb3ceb8909e6d05447d5f4220297b82b
+ARG GIT_DELTA_VERSION=0.24.0
+ARG GIT_DELTA_SHA256_AMD64=3969aca3c32a647048874eda0bf24cce8ef48674d30f60cc4d2feeabbfa53b46
+ARG GIT_DELTA_SHA256_ARM64=9b7d59a9ef1863e643738bb52b3146cd8beada42a1c8d159b0490a51b08cec9a
 RUN set -eux; \
   ARCH=$(dpkg --print-architecture); \
   case "${ARCH}" in amd64) SHA=${GIT_DELTA_SHA256_AMD64} ;; arm64) SHA=${GIT_DELTA_SHA256_ARM64} ;; *) exit 1 ;; esac; \
@@ -392,7 +392,7 @@ RUN set -eux; \
 # Trixie の python3-pip は dpkg 管理 (RECORD ファイル無し) で、--break-system-packages だけでは
 # 上書きインストールが拒否される。--ignore-installed を併用して既存メタデータを無視させる。
 ARG PIP_VERSION=26.3.1
-ARG UV_VERSION=0.13.14
+ARG UV_VERSION=0.13.17
 RUN pip3 install --break-system-packages --ignore-installed "pip==${PIP_VERSION}" && \
   pip3 install --break-system-packages "uv==${UV_VERSION}" && \
   pip3 install --break-system-packages --uploaded-prior-to=P7D langfuse pip-audit playwright
@@ -443,7 +443,7 @@ RUN cd /tmp && CLAUDE_CODE_VERSION=${CLAUDE_CODE_VERSION} /usr/local/bin/install
 
 # --- MCP server npm packages (個別インストールで1つの失敗が他に影響しない) ---
 # バージョンは mcp-servers.json と必ず揃える。更新時は両方一緒に変更すること。
-ARG CONTEXT7_MCP_VERSION=4.9.9
+ARG CONTEXT7_MCP_VERSION=4.9.13
 ARG PLAYWRIGHT_MCP_VERSION=0.0.87
 RUN npm install -g --ignore-scripts @upstash/context7-mcp@${CONTEXT7_MCP_VERSION} || echo "WARN: context7-mcp install failed"
 RUN npm install -g --ignore-scripts @playwright/mcp@${PLAYWRIGHT_MCP_VERSION} || echo "WARN: playwright-mcp install failed"
