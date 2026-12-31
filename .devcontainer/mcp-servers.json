@@ -2,7 +2,7 @@
   "context7": {
     "type": "stdio",
     "command": "npx",
-    "args": ["-y", "@upstash/context7-mcp@4.9.15"],
+    "args": ["-y", "@upstash/context7-mcp@4.9.19"],
     "env": {}
   },
   "playwright": {
